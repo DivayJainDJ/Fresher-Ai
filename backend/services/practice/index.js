@@ -2,6 +2,7 @@ import dotenv from "dotenv";
 dotenv.config();
 import express from "express";
 import cookieParser from "cookie-parser";
+import mongoose from "mongoose";
 import crypto from "node:crypto";
 import { connectDB } from "./config/db.js";
 import { dependencyHealth } from "../../shared/utils/health.js";
@@ -31,7 +32,7 @@ app.use(requestLogger("practice"));
 installPrometheusMetrics(app, "practice");
 app.use(express.json({ limit: "1mb" }));
 app.use(cookieParser());
-app.get("/health", (_req, res) => dependencyHealth("practice", res));
+app.get("/health", (_req, res) => dependencyHealth("practice", res, mongoose.connection));
 app.use("/", practiceRouter);
 
 const seedQuestionBank = async () => {

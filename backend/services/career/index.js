@@ -2,6 +2,7 @@ import dotenv from "dotenv";
 dotenv.config();
 import express from "express";
 import cookieParser from "cookie-parser";
+import mongoose from "mongoose";
 import { connectDB } from "./config/db.js";
 import { dependencyHealth } from "../../shared/utils/health.js";
 import { requestLogger } from "../../shared/middleware/requestLogger.js";
@@ -15,7 +16,7 @@ app.use(requestLogger("career"));
 installPrometheusMetrics(app, "career");
 app.use(express.json({ limit: "16kb" }));
 app.use(cookieParser());
-app.get("/health", (_req, res) => dependencyHealth("career", res));
+app.get("/health", (_req, res) => dependencyHealth("career", res, mongoose.connection));
 app.post("/internal/reminders/run", async (_req, res) => {
   try { return res.json({ success: true, sent: await sendDueApplicationReminders() }); }
   catch (error) {

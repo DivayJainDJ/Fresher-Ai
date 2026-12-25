@@ -2,6 +2,7 @@ import dotenv from "dotenv";
 dotenv.config();
 import express from "express";
 import cookieParser from "cookie-parser";
+import mongoose from "mongoose";
 import { connectDB } from "./config/db.js";
 import { dependencyHealth } from "../../shared/utils/health.js";
 import { requestLogger } from "../../shared/middleware/requestLogger.js";
@@ -18,7 +19,7 @@ app.use(requestLogger("progress"));
 installPrometheusMetrics(app, "progress");
 app.use(express.json({ limit: "1mb" }));
 app.use(cookieParser());
-app.get("/health", (_req, res) => dependencyHealth("progress", res));
+app.get("/health", (_req, res) => dependencyHealth("progress", res, mongoose.connection));
 app.post("/internal/events/drain", async (_req, res) => {
   try {
     const processed = await drainProgressBacklog();
